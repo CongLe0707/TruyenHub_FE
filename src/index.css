@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@config "../tailwind.config.js";
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-white min-h-screen overflow-x-hidden font-sans;
+    background-image: 
+      radial-gradient(circle at top left, rgba(139,92,246,.2), transparent 40%),
+      radial-gradient(circle at bottom right, rgba(236,72,153,.15), transparent 40%);
+    background-attachment: fixed;
+  }
+}
