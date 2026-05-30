@@ -45,7 +45,7 @@ export const StoryReadPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#111113] text-[#cfd2d6] font-serif flex flex-col relative selection:bg-pink-500/30">
+    <div className="min-h-screen bg-[#111113] text-[#cfd2d6] flex flex-col relative selection:bg-pink-500/30" style={{ fontFamily: "'Lora', serif" }}>
       {/* Top Reading Navbar (Minimal) */}
       <div className="sticky top-0 w-full z-50 bg-[#111113]/90 backdrop-blur-md border-b border-white/5 px-4 py-3 flex items-center justify-between transition-opacity hover:opacity-100 opacity-0 md:opacity-100">
         <div className="flex items-center gap-4">

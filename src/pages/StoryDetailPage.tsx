@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { StarRating } from '../components/StarRating';
+import { CommentSection } from '../components/CommentSection';
 import { storyApi } from '../api/story';
 import { Loader2, Clock, ListOrdered, BookText } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -183,6 +184,10 @@ export const StoryDetailPage = () => {
               <p className="text-slate-400">Truyện này chưa có chương nào.</p>
             </div>
           )}
+          
+          <div className="mt-12">
+            <CommentSection targetId={id!} type="story" />
+          </div>
         </motion.div>
       </main>
 

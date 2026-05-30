@@ -7,7 +7,7 @@ const getAuthHeaders = (isFormData = false) => {
     headers['Authorization'] = `Bearer ${token}`;
   }
   if (!isFormData) {
-    headers['Content-Type'] = 'application/json';
+    headers['Content-Type'] = 'application/json; charset=utf-8';
   }
   return headers;
 };
