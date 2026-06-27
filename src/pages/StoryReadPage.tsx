@@ -1,12 +1,32 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { storyApi } from '../api/story';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2, ArrowLeft, Play, Square } from 'lucide-react';
 
 export const StoryReadPage = () => {
   const { chapterId } = useParams<{ chapterId: string }>();
   const [chapter, setChapter] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [isReading, setIsReading] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+
+  const audioQueueRef = React.useRef<string[]>([]);
+
+  // Tải danh sách giọng đọc của máy tính
+  useEffect(() => {
+    const loadVoices = () => {
+      setVoices(window.speechSynthesis.getVoices());
+    };
+
+    loadVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+  }, []);
 
   useEffect(() => {
     if (!chapterId) return;
@@ -24,6 +44,89 @@ export const StoryReadPage = () => {
     };
     fetchChapter();
   }, [chapterId]);
+
+  const playNextChunk = () => {
+    if (audioQueueRef.current.length === 0) {
+      setIsReading(false);
+      return;
+    }
+    
+    const textChunk = audioQueueRef.current.shift();
+    if (!textChunk || !textChunk.trim()) {
+      playNextChunk();
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(textChunk);
+    utterance.lang = 'vi-VN';
+    
+    let availableVoices = voices.length > 0 ? voices : window.speechSynthesis.getVoices();
+    const viVoice = availableVoices.find(v => 
+      v.lang.toLowerCase().includes('vi') || 
+      v.name.toLowerCase().includes('vietnam')
+    );
+    
+    if (viVoice) {
+      utterance.voice = viVoice;
+    }
+
+    utterance.onend = () => playNextChunk();
+    utterance.onerror = (e) => {
+      console.error("SpeechSynthesis error:", e);
+      playNextChunk();
+    };
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const toggleReading = () => {
+    if (isReading) {
+      window.speechSynthesis.cancel();
+      audioQueueRef.current = [];
+      setIsReading(false);
+    } else {
+      if (!chapter?.content) return;
+      
+      // Strip HTML tags
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = chapter.content;
+      const textToRead = tempDiv.textContent || tempDiv.innerText || "";
+      
+      // Chia nhỏ thành các đoạn dưới 100 ký tự để không bao giờ bị Google chặn
+      const sentences = textToRead.match(/[^.!?,\n]+[.!?,\n]+/g) || [textToRead];
+      const chunks: string[] = [];
+      let currentChunk = '';
+
+      sentences.forEach(sentence => {
+        if (currentChunk.length + sentence.length > 100) {
+          if (currentChunk) chunks.push(currentChunk.trim());
+          if (sentence.length > 100) {
+              // Cắt theo từng chữ nếu câu quá dài
+              const words = sentence.split(' ');
+              let temp = '';
+              words.forEach(w => {
+                 if (temp.length + w.length > 100) {
+                    chunks.push(temp.trim());
+                    temp = w;
+                 } else {
+                    temp += (temp ? ' ' : '') + w;
+                 }
+              });
+              currentChunk = temp;
+          } else {
+              currentChunk = sentence;
+          }
+        } else {
+          currentChunk += (currentChunk ? ' ' : '') + sentence;
+        }
+      });
+      if (currentChunk) chunks.push(currentChunk.trim());
+
+      audioQueueRef.current = chunks;
+      setIsReading(true);
+      playNextChunk();
+    }
+  };
 
   if (loading) {
     return (
@@ -61,6 +164,26 @@ export const StoryReadPage = () => {
             </p>
           </div>
         </div>
+
+        {/* AI Voice Read Button */}
+        <button 
+          onClick={toggleReading}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold font-sans transition-all shadow-lg ${
+            isReading 
+              ? 'bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30' 
+              : 'bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.3)] hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'
+          }`}
+        >
+          {isReading ? (
+            <>
+              <Square className="w-4 h-4 fill-current" /> Dừng Đọc
+            </>
+          ) : (
+            <>
+              <Play className="w-4 h-4 fill-current" /> AI Đọc Truyện
+            </>
+          )}
+        </button>
       </div>
 
       {/* Story Content */}

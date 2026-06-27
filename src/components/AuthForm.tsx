@@ -26,9 +26,40 @@ export const AuthForm: React.FC<AuthFormProps> = ({ isAdmin = false }) => {
     setErrorMsg('');
     setSuccessMsg('');
     
-    if (!isLogin && password !== confirmPassword) {
-      setErrorMsg('Mật khẩu xác nhận không khớp.');
+    if (userName.length < 3 || userName.length > 30) {
+      setErrorMsg('Tên đăng nhập phải từ 3 đến 30 ký tự.');
       return;
+    }
+    
+    if (!/^[a-zA-Z0-9_]+$/.test(userName)) {
+      setErrorMsg('Tên đăng nhập không được chứa ký tự đặc biệt hoặc khoảng trắng.');
+      return;
+    }
+
+    if (password.length < 6 || password.length > 50) {
+      setErrorMsg('Mật khẩu phải từ 6 đến 50 ký tự.');
+      return;
+    }
+
+    if (!isLogin) {
+      if (email.length > 50) {
+        setErrorMsg('Email không được quá dài (tối đa 50 ký tự).');
+        return;
+      }
+      if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email)) {
+        setErrorMsg('Email không hợp lệ. Vui lòng sử dụng đuôi @gmail.com');
+        return;
+      }
+
+      if (!/^\d{10}$/.test(numberPhone)) {
+        setErrorMsg('Số điện thoại phải bao gồm đúng 10 chữ số.');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setErrorMsg('Mật khẩu xác nhận không khớp.');
+        return;
+      }
     }
 
     setLoading(true);
